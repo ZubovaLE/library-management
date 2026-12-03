@@ -124,7 +124,7 @@ class BookLoanConcurrencyPostgresTest {
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch start = new CountDownLatch(1);
         try (var pool = Executors.newFixedThreadPool(2)) {
-            java.util.concurrent.Callable<Boolean> returnOnce = () -> {
+            Callable<Boolean> returnOnce = () -> {
                 ready.countDown();
                 if (!start.await(10, TimeUnit.SECONDS)) {
                     throw new AssertionError("workers not started");

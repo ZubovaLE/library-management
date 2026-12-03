@@ -11,8 +11,6 @@ import com.zubova.library.reader.ReaderMapper;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import java.util.List;
-
 @Mapper(
         config = CentralMapperConfig.class,
         uses = {BookMapper.class, ReaderMapper.class}

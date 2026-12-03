@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public abstract class AbstractCrudService<E extends BaseEntity, R extends JpaRepository<E, Long>>
         extends AbstractReadWriteService<E, R> implements CrudService<E> {
 
-    public AbstractCrudService(R repository) {
+    protected AbstractCrudService(R repository) {
         super(repository);
     }
 
