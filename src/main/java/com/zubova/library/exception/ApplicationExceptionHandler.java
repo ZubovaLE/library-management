@@ -1,6 +1,8 @@
 package com.zubova.library.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
@@ -16,6 +18,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class ApplicationExceptionHandler {
 
@@ -103,6 +106,14 @@ public class ApplicationExceptionHandler {
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "An unexpected database error occurred"
+        );
+    }
+
+    @ExceptionHandler(InvalidSortFieldException.class)
+    ProblemDetail handleInvalidSortField(InvalidSortFieldException ex) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
         );
     }
 

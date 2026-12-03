@@ -3,37 +3,51 @@ package com.zubova.library.common.crud;
 import com.zubova.library.common.aop.TrackExecutionTime;
 import com.zubova.library.common.application.CrudApplicationService;
 import com.zubova.library.common.response.PageResponse;
+import com.zubova.library.common.web.PageableSort;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Set;
+
 @RequiredArgsConstructor
 public abstract class CrudController<C, D> {
 
     private final CrudApplicationService<C, D> crudApplicationService;
+    private final Set<String> allowedSortFields;
 
     @GetMapping
-    @ApiResponse(
-            responseCode = "200",
-            description = "Resources retrieved"
-    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Resources retrieved"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request parameters",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            schema = @Schema(implementation = ProblemDetail.class)
+                    )
+            )
+    })
     @TrackExecutionTime
-    public PageResponse<D> getAll(@PageableDefault(
-            size = 20,
-            sort = "id",
-            direction = Sort.Direction.ASC
-    ) Pageable pageable) {
-        return PageResponse.from(crudApplicationService.getAll(pageable));
+    public PageResponse<D> getAll(
+            @ParameterObject
+            @PageableDefault(size = 20, sort = "id")
+            Pageable pageable) {
+        Pageable normalizedPageable = PageableSort.validateAndNormalize(pageable, allowedSortFields);
+        return PageResponse.from(crudApplicationService.getAll(normalizedPageable));
     }
 
     @GetMapping("/{id}")

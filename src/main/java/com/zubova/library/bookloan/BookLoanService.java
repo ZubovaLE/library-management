@@ -62,6 +62,7 @@ public class BookLoanService {
 
     @Transactional(readOnly = true)
     public Page<BookLoanDto> getReaderLoanHistory(Long readerId, Pageable pageable) {
+        readerCrudService.validateExistence(readerId);
         return bookLoanPersistenceService.findByReaderId(readerId, pageable).map(bookLoanMapper::toDto);
     }
 
