@@ -12,7 +12,8 @@ public abstract class AbstractCrudService<E extends BaseEntity, R extends JpaRep
 
     @Override
     public void delete(Long id) {
-        repository.deleteById(id);
+        E entity = getById(id);
+        repository.delete(entity);
     }
 
 }

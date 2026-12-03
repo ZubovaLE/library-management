@@ -1,5 +1,7 @@
 package com.zubova.library.exception;
 
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -8,12 +10,18 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.sql.SQLException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestControllerAdvice
 public class ApplicationExceptionHandler {
+
+    private static final String SQL_STATE_UNIQUE_VIOLATION = "23505";
+    private static final String SQL_STATE_FOREIGN_KEY_VIOLATION = "23503";
+    private static final String SQL_STATE_H2_PARENT_MISSING = "23506";
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ProblemDetail handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
@@ -71,6 +79,31 @@ public class ApplicationExceptionHandler {
         );
         problem.setTitle("Resource conflict");
         return problem;
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        if (ex.getMostSpecificCause() instanceof SQLException sqlException) {
+            String sqlState = sqlException.getSQLState();
+
+            if (SQL_STATE_UNIQUE_VIOLATION.equals(sqlState)) {
+                return ProblemDetail.forStatusAndDetail(
+                        HttpStatus.CONFLICT,
+                        "A resource with the same unique value already exists"
+                );
+            }
+            if (SQL_STATE_FOREIGN_KEY_VIOLATION.equals(sqlState) || SQL_STATE_H2_PARENT_MISSING.equals(sqlState)) {
+                return ProblemDetail.forStatusAndDetail(
+                        HttpStatus.CONFLICT,
+                        "The operation conflicts with related resources"
+                );
+            }
+        }
+        log.error("Unexpected database integrity violation", ex);
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected database error occurred"
+        );
     }
 
 }
