@@ -48,7 +48,8 @@ class ApiContractHttpTest {
             "/api/readers, unknownField",
             "/api/loans/overdue, unknownField",
             "/api/loans/reader/1, unknownField",
-            "/api/books, version"
+            "/api/books, version",
+            "/api/readers/search, unknownField"
     })
     void unsupportedSortFieldReturnsBadRequest(String endpoint, String field) throws Exception {
         mockMvc.perform(get(endpoint).param("sort", field))
@@ -153,6 +154,54 @@ class ApiContractHttpTest {
                 .andExpect(jsonPath("$.errors.lastName").exists())
                 .andExpect(jsonPath("$.errors.email").exists())
                 .andExpect(jsonPath("$.errors.phone").exists());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "firstName, ala",
+            "lastName, TURING",
+            "email, ALAN@EXAMPLE.COM",
+            "phone, +79161234567"
+    })
+    void readerSearchSupportsIndividualFilters(String field, String value) throws Exception {
+        long readerId = readerService.create(
+                new ReaderRequestDto("Alan", "Turing", "alan@example.com", "+79161234567")).id();
+
+        readerService.create(new ReaderRequestDto("Grace", "Hopper", "grace@example.com", "+79161234568"));
+
+        mockMvc.perform(get("/api/readers/search").param(field, value))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(readerId));
+    }
+
+    @Test
+    void readerSearchCombinesFilters() throws Exception {
+        long readerId = readerService.create(
+                new ReaderRequestDto("Alan", "Turing", "alan@example.com", "+79161234567")).id();
+
+        readerService.create(new ReaderRequestDto("Alan", "Smith", "smith@example.com", "+79161234568"));
+
+        mockMvc.perform(get("/api/readers/search")
+                        .param("firstName", "Alan")
+                        .param("lastName", "Turing"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(readerId));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "page, -1",
+            "size, 0",
+            "size, 101"
+    })
+    void invalidReportPaginationReturnsBadRequest(String parameter, String value) throws Exception {
+        mockMvc.perform(get("/api/reports/overdue-readers")
+                        .param(parameter, value))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400));
     }
 
     private long createAuthor(String lastName) {

@@ -1,10 +1,12 @@
 package com.zubova.library.bookloan.report;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -13,8 +15,9 @@ public class OverdueReaderReportService {
     private final OverdueReaderReportRepository repository;
     private final Clock clock;
 
-    public List<OverdueReaderReportDto> getOverdueReaders() {
-        return repository.findOverdueReaders(clock.instant());
+    @Transactional(readOnly = true)
+    public Page<OverdueReaderReportDto> getOverdueReaders(Pageable pageable) {
+        return repository.findOverdueReaders(clock.instant(), pageable);
     }
 
 }

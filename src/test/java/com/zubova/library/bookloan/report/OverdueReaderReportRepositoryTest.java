@@ -16,6 +16,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -101,8 +103,10 @@ class OverdueReaderReportRepositoryTest {
         createBookLoan(bookIdOne, readerIdTwo, NOW.plus(2, ChronoUnit.DAYS));
         createBookLoan(bookIdTwo, readerIdTwo, NOW.plus(1, ChronoUnit.DAYS));
 
-        List<OverdueReaderReportDto> overdueReaders =
-                overdueReaderReportRepository.findOverdueReaders(NOW.plus(4, ChronoUnit.DAYS));
+        List<OverdueReaderReportDto> overdueReaders = overdueReaderReportRepository.findOverdueReaders(
+                NOW.plus(4, ChronoUnit.DAYS),
+                PageRequest.of(0, 20)
+        ).getContent();
 
         assertEquals(2, overdueReaders.size());
 
@@ -131,7 +135,10 @@ class OverdueReaderReportRepositoryTest {
         createBookLoan(bookIdOne, readerIdOne, NOW.plus(3, ChronoUnit.DAYS));
         createBookLoan(bookIdOne, readerIdTwo, NOW.plus(2, ChronoUnit.DAYS));
 
-        List<OverdueReaderReportDto> overdueReaders = overdueReaderReportRepository.findOverdueReaders(NOW);
+        List<OverdueReaderReportDto> overdueReaders = overdueReaderReportRepository.findOverdueReaders(
+                NOW,
+                PageRequest.of(0, 20)
+        ).getContent();
 
         assertTrue(overdueReaders.isEmpty());
     }
@@ -149,10 +156,49 @@ class OverdueReaderReportRepositoryTest {
         bookLoanService.returnBook(firstLoanId);
         bookLoanService.returnBook(secondLoanId);
 
-        List<OverdueReaderReportDto> overdueReaders =
-                overdueReaderReportRepository.findOverdueReaders(NOW.plus(4, ChronoUnit.DAYS));
+        List<OverdueReaderReportDto> overdueReaders = overdueReaderReportRepository.findOverdueReaders(
+                NOW.plus(4, ChronoUnit.DAYS),
+                PageRequest.of(0, 20)
+        ).getContent();
 
         assertTrue(overdueReaders.isEmpty());
+    }
+
+    @Test
+    void findOverdueReadersShouldPaginateGroupedResults() {
+        long authorId = createAuthor("Robert", "Martin");
+        long bookId = createBook("Clean Code", authorId, "9780132350884", 2008, 3);
+        long firstReaderId = createReader("Alan", "Turing", "alan@example.com", "+79161234567");
+        long secondReaderId = createReader("Grace", "Hopper", "grace@example.com", "+79161234568");
+
+        Instant dueDate = NOW.plus(1, ChronoUnit.DAYS);
+
+        createBookLoan(bookId, firstReaderId, dueDate);
+        createBookLoan(bookId, secondReaderId, dueDate);
+        createBookLoan(bookId, secondReaderId, dueDate);
+
+        Instant cutoff = NOW.plus(2, ChronoUnit.DAYS);
+
+        Page<OverdueReaderReportDto> firstPage = overdueReaderReportRepository.findOverdueReaders(
+                cutoff, PageRequest.of(0, 1));
+
+        Page<OverdueReaderReportDto> secondPage = overdueReaderReportRepository.findOverdueReaders(
+                cutoff, PageRequest.of(1, 1));
+
+        assertEquals(2, firstPage.getTotalElements());
+        assertEquals(2, firstPage.getTotalPages());
+        assertEquals(1, firstPage.getNumberOfElements());
+        assertEquals(secondReaderId, firstPage.getContent().getFirst().readerId());
+        assertEquals(2, firstPage.getContent().getFirst().overdueCount());
+
+        assertEquals(2, secondPage.getTotalElements());
+        assertEquals(1, secondPage.getNumberOfElements());
+        assertEquals(firstReaderId, secondPage.getContent().getFirst().readerId());
+        assertEquals(1, secondPage.getContent().getFirst().overdueCount());
+
+        assertTrue(secondPage.isLast());
+
+        assertTrue(overdueReaderReportRepository.findOverdueReaders(cutoff, PageRequest.of(2, 1)).isEmpty());
     }
 
     private long createAuthor(String firstName, String lastName) {
