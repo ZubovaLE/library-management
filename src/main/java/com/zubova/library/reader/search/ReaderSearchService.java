@@ -1,5 +1,6 @@
 package com.zubova.library.reader.search;
 
+import com.zubova.library.common.aop.LogExecutionTime;
 import com.zubova.library.reader.Reader;
 import com.zubova.library.reader.ReaderMapper;
 import com.zubova.library.reader.ReaderRepository;
@@ -24,6 +25,7 @@ public class ReaderSearchService {
     private final ReaderRepository readerRepository;
     private final ReaderMapper readerMapper;
 
+    @LogExecutionTime
     @Transactional(readOnly = true)
     public Page<ReaderDto> search(ReaderSearchFilter filter, Pageable pageable) {
         Specification<Reader> specification = (root, query, cb) -> {

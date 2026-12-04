@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -102,7 +103,8 @@ public class ApplicationExceptionHandler {
                 );
             }
         }
-        log.error("Unexpected database integrity violation", ex);
+        log.error("Unexpected database integrity violation: type={}, stackTrace={}",
+                ex.getClass().getName(), Arrays.toString(ex.getStackTrace()));
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "An unexpected database error occurred"

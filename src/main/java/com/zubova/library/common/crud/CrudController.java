@@ -1,6 +1,5 @@
 package com.zubova.library.common.crud;
 
-import com.zubova.library.common.aop.TrackExecutionTime;
 import com.zubova.library.common.application.CrudApplicationService;
 import com.zubova.library.common.response.PageResponse;
 import com.zubova.library.common.web.PageableSort;
@@ -41,7 +40,6 @@ public abstract class CrudController<C, D> {
                     )
             )
     })
-    @TrackExecutionTime
     public PageResponse<D> getAll(
             @ParameterObject
             @PageableDefault(size = 20, sort = "id")

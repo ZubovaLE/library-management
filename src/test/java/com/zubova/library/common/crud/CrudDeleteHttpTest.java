@@ -14,23 +14,26 @@ import com.zubova.library.reader.ReaderService;
 import com.zubova.library.reader.dto.ReaderRequestDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = "spring.liquibase.contexts=")
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
+@ExtendWith(OutputCaptureExtension.class)
 class CrudDeleteHttpTest {
 
     @Autowired
@@ -69,7 +72,7 @@ class CrudDeleteHttpTest {
     }
 
     @Test
-    void deletingUnrelatedResourcesReturnsNoContent() throws Exception {
+    void deletingUnrelatedResourcesReturnsNoContent(CapturedOutput output) throws Exception {
         long authorId = createAuthor();
         long bookId = createBook(authorId);
         long readerId = createReader();
@@ -81,6 +84,7 @@ class CrudDeleteHttpTest {
         assertEquals(0, bookRepository.count());
         assertEquals(0, readerRepository.count());
         assertEquals(0, authorRepository.count());
+        assertTrue(output.getAll().contains("operation=DELETE service=AuthorService id=" + authorId));
     }
 
     @Test
@@ -91,7 +95,7 @@ class CrudDeleteHttpTest {
     }
 
     @Test
-    void deletingAuthorWithBooksReturnsConflict() throws Exception {
+    void deletingAuthorWithBooksReturnsConflict(CapturedOutput output) throws Exception {
         long authorId = createAuthor();
         createBook(authorId);
 
@@ -99,6 +103,7 @@ class CrudDeleteHttpTest {
 
         assertTrue(authorRepository.existsById(authorId));
         assertEquals(1, bookRepository.count());
+        assertFalse(output.getAll().contains("operation=DELETE service=AuthorService id=" + authorId));
     }
 
     @Test

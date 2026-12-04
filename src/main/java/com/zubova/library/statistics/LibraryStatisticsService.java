@@ -3,6 +3,7 @@ package com.zubova.library.statistics;
 import com.zubova.library.book.BookRepository;
 import com.zubova.library.bookloan.BookLoanRepository;
 import com.zubova.library.bookloan.BookLoanStatus;
+import com.zubova.library.common.aop.LogExecutionTime;
 import com.zubova.library.reader.ReaderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ public class LibraryStatisticsService {
     private final ReaderRepository readerRepository;
     private final BookLoanRepository bookLoanRepository;
 
+    @LogExecutionTime
     @Transactional(readOnly = true)
     public LibraryStatistics getStatistics() {
         return new LibraryStatistics(

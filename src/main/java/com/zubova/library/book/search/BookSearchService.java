@@ -5,6 +5,7 @@ import com.zubova.library.book.Book;
 import com.zubova.library.book.BookMapper;
 import com.zubova.library.book.BookRepository;
 import com.zubova.library.book.dto.BookDto;
+import com.zubova.library.common.aop.LogExecutionTime;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class BookSearchService {
     private final BookRepository bookRepository;
     private final BookMapper bookMapper;
 
+    @LogExecutionTime
     @Transactional(readOnly = true)
     public Page<BookDto> search(BookSearchFilter filter, Pageable pageable) {
         Specification<Book> specification = (root, query, cb) -> {
