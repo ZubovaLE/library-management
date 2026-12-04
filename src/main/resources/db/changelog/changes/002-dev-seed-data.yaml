@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 6
+      author: zubovale
+      context: "@demo-data"
+      dbms: h2
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO authors (first_name, last_name)
+              VALUES ('Robert', 'Martin');
+
+              INSERT INTO books (version, title, author_id, isbn,
+                                 publication_year, total_copies, available_copies)
+              VALUES (0, 'Clean Code',
+                      (SELECT id FROM authors WHERE first_name = 'Robert' AND last_name = 'Martin'),
+                      '9780132350884', 2008, 3, 3);
+
+              INSERT INTO readers (first_name, last_name, email, phone, registration_date)
+              VALUES ('John', 'Doe', 'doe@sample.com', '+12025550123', CURRENT_TIMESTAMP);

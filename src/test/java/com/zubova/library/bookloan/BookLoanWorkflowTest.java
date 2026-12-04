@@ -28,7 +28,10 @@ import java.time.temporal.ChronoUnit;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:loan_workflow_test",
+        "spring.liquibase.contexts="
+})
 @ActiveProfiles("dev")
 class BookLoanWorkflowTest {
 

@@ -22,7 +22,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:api_contract_test")
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:api_contract_test",
+        "spring.liquibase.contexts="
+})
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @Transactional
