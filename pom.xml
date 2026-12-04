@@ -115,6 +115,7 @@
     </dependencies>
 
     <build>
+        <finalName>library-management</finalName>
         <plugins>
 
             <plugin>
