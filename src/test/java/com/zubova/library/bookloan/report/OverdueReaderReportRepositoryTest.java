@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -36,6 +37,7 @@ import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @Testcontainers
+@TestPropertySource("classpath:security-test.properties")
 class OverdueReaderReportRepositoryTest {
 
     private static final Instant NOW = Instant.parse("2026-10-13T12:00:00Z");

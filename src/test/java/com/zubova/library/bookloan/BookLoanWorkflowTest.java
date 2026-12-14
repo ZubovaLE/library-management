@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.Clock;
@@ -33,6 +34,7 @@ import static org.mockito.Mockito.when;
         "spring.liquibase.contexts="
 })
 @ActiveProfiles("dev")
+@TestPropertySource("classpath:security-test.properties")
 class BookLoanWorkflowTest {
 
     private static final Instant NOW = Instant.parse("2026-10-13T12:00:00Z");

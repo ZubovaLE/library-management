@@ -20,13 +20,16 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -34,6 +37,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @ExtendWith(OutputCaptureExtension.class)
+@TestPropertySource("classpath:security-test.properties")
+@WithMockUser(roles = "ADMIN")
 class CrudDeleteHttpTest {
 
     @Autowired
@@ -77,9 +82,9 @@ class CrudDeleteHttpTest {
         long bookId = createBook(authorId);
         long readerId = createReader();
 
-        mockMvc.perform(delete("/api/books/{id}", bookId)).andExpect(status().isNoContent());
-        mockMvc.perform(delete("/api/readers/{id}", readerId)).andExpect(status().isNoContent());
-        mockMvc.perform(delete("/api/authors/{id}", authorId)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/books/{id}", bookId).with(csrf())).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/readers/{id}", readerId).with(csrf())).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/authors/{id}", authorId).with(csrf())).andExpect(status().isNoContent());
 
         assertEquals(0, bookRepository.count());
         assertEquals(0, readerRepository.count());
@@ -89,9 +94,9 @@ class CrudDeleteHttpTest {
 
     @Test
     void deletingMissingResourcesReturnsNotFound() throws Exception {
-        mockMvc.perform(delete("/api/books/{id}", Long.MAX_VALUE)).andExpect(status().isNotFound());
-        mockMvc.perform(delete("/api/readers/{id}", Long.MAX_VALUE)).andExpect(status().isNotFound());
-        mockMvc.perform(delete("/api/authors/{id}", Long.MAX_VALUE)).andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/books/{id}", Long.MAX_VALUE).with(csrf())).andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/readers/{id}", Long.MAX_VALUE).with(csrf())).andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/authors/{id}", Long.MAX_VALUE).with(csrf())).andExpect(status().isNotFound());
     }
 
     @Test
@@ -99,7 +104,7 @@ class CrudDeleteHttpTest {
         long authorId = createAuthor();
         createBook(authorId);
 
-        mockMvc.perform(delete("/api/authors/{id}", authorId)).andExpect(status().isConflict());
+        mockMvc.perform(delete("/api/authors/{id}", authorId).with(csrf())).andExpect(status().isConflict());
 
         assertTrue(authorRepository.existsById(authorId));
         assertEquals(1, bookRepository.count());
@@ -116,11 +121,11 @@ class CrudDeleteHttpTest {
                 Instant.now().plus(7, ChronoUnit.DAYS)
         )).id();
 
-        mockMvc.perform(delete("/api/books/{id}", bookId)).andExpect(status().isConflict());
-        mockMvc.perform(delete("/api/readers/{id}", readerId)).andExpect(status().isConflict());
+        mockMvc.perform(delete("/api/books/{id}", bookId).with(csrf())).andExpect(status().isConflict());
+        mockMvc.perform(delete("/api/readers/{id}", readerId).with(csrf())).andExpect(status().isConflict());
         loanService.returnBook(loanId);
-        mockMvc.perform(delete("/api/books/{id}", bookId)).andExpect(status().isConflict());
-        mockMvc.perform(delete("/api/readers/{id}", readerId)).andExpect(status().isConflict());
+        mockMvc.perform(delete("/api/books/{id}", bookId).with(csrf())).andExpect(status().isConflict());
+        mockMvc.perform(delete("/api/readers/{id}", readerId).with(csrf())).andExpect(status().isConflict());
 
         assertTrue(bookRepository.existsById(bookId));
         assertTrue(readerRepository.existsById(readerId));
